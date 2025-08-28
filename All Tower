@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            text-align: center;
+        }
+        input {
+            padding: 8px;
+            margin: 10px;
+            width: 300px;
+        }
+        #barcode {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Barcode Generator Receptionist Data</h1>
+    <p>Masukkan nomor telepon untuk membuat barcode:</p>
+
+    <!-- Dropdown to select Tower and Receptionist -->
+    <label for="towerSelect">Pilih Tower:</label>
+    <select id="towerSelect">
+        <option value="5">Tower 5</option>
+        <option value="6">Tower 6</option>
+        <option value="8">Tower 8</option>
+    </select>
+    <br><br>
+
+    <label for="receptionistSelect">Pilih Receptionist:</label>
+    <select id="receptionistSelect">
+        <!-- Receptionist options will be populated here based on the tower selection -->
+    </select>
+
+    <div id="barcode" style="display:none;">
+        <h2>Generated Barcode</h2>
+        <svg id="barcodeSvg"></svg>
+    </div>
+
+    <script>
+        const receptionistData = {
+            "5": [
+                { name: "Virgo Yunita Bani", phone: "081649355052" },
+                { name: "Uci Rante Toding", phone: "081649611363" },
+                { name: "Intan Ayuningtias", phone: "085752323652" },
+                { name: "Widya Raranata Cahya Kasdiningsih", phone: "087876285906" }
+            ],
+            "6": [
+                { name: "Alfrida Mata Raga", phone: "082148116396" },
+                { name: "Novita Ayu Limbongan", phone: "085705150957" },
+                { name: "Jesika Chatrine Patiung", phone: "082323394893" }
+            ],
+            "8": [
+                { name: "Eka Fitri Rahmadani", phone: "085754112044" },
+                { name: "Iin Indriani Ningsi", phone: "087865913089" },
+                { name: "Dewi Marselin Purnamasari", phone: "085299432678" }
+            ]
+        };
+
+        // Populate receptionist options based on the selected tower
+        document.getElementById("towerSelect").addEventListener("change", updateReceptionistOptions);
+        updateReceptionistOptions();
+
+        function updateReceptionistOptions() {
+            const tower = document.getElementById("towerSelect").value;
+            const receptionistSelect = document.getElementById("receptionistSelect");
+            const data = receptionistData[tower];
+
+            // Clear existing options
+            receptionistSelect.innerHTML = "";
+
+            // Populate new options
+            data.forEach(receptionist => {
+                const option = document.createElement("option");
+                option.value = receptionist.phone;
+                option.textContent = `${receptionist.name} (${receptionist.phone})`;
+                receptionistSelect.appendChild(option);
+            });
+        }
+
+        // Generate barcode when a receptionist is selected
+        document.getElementById("receptionistSelect").addEventListener("change", generateBarcode);
+
+        function generateBarcode() {
+            const phoneNumber = document.getElementById("receptionistSelect").value;
+            if (phoneNumber) {
+                JsBarcode("#barcodeSvg", phoneNumber, {
+                    format: "CODE128",
+                    lineColor: "#000000",
+                    width: 2,
+                    height: 100,
+                    displayValue: false
+                });
+                document.getElementById("barcode").style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
